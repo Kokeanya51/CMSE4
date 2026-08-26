@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comfort My Soul Integrated Digital Ecosystem — MACOKI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2340;
+    --ink-mid:#2E3A63;
+    --slate:#3D4B6E;
+    --marigold:#F0A63C;
+    --marigold-shade:#C97A2B;
+    --board:#FAF6EC;
+    --board-line:#E4DCC8;
+    --white:#FFFFFF;
+    --danger:#B3402A;
+    --radius:10px;
+    /* Dark mode colors */
+    --ink-dark:#F5F3F0;
+    --ink-mid-dark:#E8E3D8;
+    --slate-dark:#D4CEC0;
+    --board-dark:#1B2340;
+    --board-line-dark:#2E3A63;
+    --white-dark:#0F1620;
+  }
+  
+  *{box-sizing:border-box;}
+  
+  body{
+    margin:0;
+    background:var(--board);
+    color:var(--ink);
+    font-family:'Source Serif 4',serif;
+    line-height:1.5;
+    transition:background 0.3s ease, color 0.3s ease;
+  }
+  
+  body.dark-mode{
+    background:var(--board-dark);
+    color:var(--ink-dark);
+  }
+  
+  h1,h2,h3,.tile-label,nav,button{font-family:'Space Grotesk',sans-serif;}
+  a{color:inherit;}
+  
+  /* Skip to main content link for accessibility */
+  .skip-link{
+    position:absolute;
+    top:-40px;
+    left:0;
+    background:var(--marigold);
+    color:var(--ink);
+    padding:8px 16px;
+    text-decoration:none;
+    border-radius:0 0 8px 0;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+  }
+  .skip-link:focus{
+    top:0;
+  }
+  
+  header.nameplate{
+    background:var(--ink);
+    color:var(--board);
+    padding:22px 20px 26px;
+    text-align:center;
+    border-bottom:6px solid var(--marigold);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  
+  .header-center{
+    flex:1;
+    text-align:center;
+  }
+  
+  .header-controls{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  
+  .menu-toggle{
+    display:none;
+    background:var(--marigold);
+    border:none;
+    color:var(--ink);
+    font-size:1.5rem;
+    width:44px;
+    height:44px;
+    border-radius:8px;
+    cursor:pointer;
+    padding:0;
+    align-items:center;
+    justify-content:center;
+  }
+  
+  @media(max-width:640px){
+    .menu-toggle{
+      display:flex;
+    }
+  }
+  
+  .dark-mode-toggle{
+    background:var(--marigold);
+    border:none;
+    color:var(--ink);
+    font-size:1.2rem;
+    width:44px;
+    height:44px;
+    border-radius:8px;
+    cursor:pointer;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.2s ease;
+  }
+  
+  .dark-mode-toggle:active{
+    transform:scale(0.95);
+  }
+  
+  header.nameplate .kicker{
+    letter-spacing:.14em;
+    font-size:.7rem;
+    text-transform:uppercase;
+    color:var(--marigold);
+    margin-bottom:6px;
+  }
+  
+  header.nameplate h1{
+    margin:0;
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  
+  header.nameplate .sub{
+    font-family:'Source Serif 4',serif;
+    font-size:.85rem;
+    color:#C6CBE0;
+    margin-top:6px;
+  }
+  
+  body.dark-mode header.nameplate .sub{
+    color:#8B92B0;
+  }
+  
+  .board{
+    background:var(--ink-mid);
+    padding:18px 14px 22px;
+    border-bottom:1px solid var(--slate);
+    transition:all 0.3s ease;
+    max-height:auto;
+    overflow:visible;
+  }
+  
+  body.dark-mode .board{
+    background:var(--board-line-dark);
+  }
+  
+  .board.mobile-hidden{
+    max-height:0;
+    padding:0 14px;
+    overflow:hidden;
+    border-bottom:none;
+  }
+  
+  @media(max-width:640px){
+    .board.mobile-hidden{
+      max-height:0;
+      padding:0;
+      border-bottom:none;
+    }
+    .board:not(.mobile-hidden){
+      max-height:1000px;
+    }
+  }
+  
+  .board-title{
+    color:var(--board);
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    opacity:.75;
+    margin:0 4px 10px;
+  }
+  
+  body.dark-mode .board-title{
+    color:var(--board-dark);
+  }
+  
+  .board-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+  }
+  
+  @media(min-width:520px){ 
+    .board-grid{
+      grid-template-columns:repeat(3,1fr);
+    }
+  }
+  
+  @media(min-width:720px){
+    .board-grid{
+      grid-template-columns:repeat(4,1fr);
+    }
+  }
+  
+  .tile{
+    background:var(--marigold);
+    color:var(--ink);
+    border:none;
+    border-radius:6px;
+    padding:12px 8px;
+    text-align:left;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--marigold-shade);
+    transition:transform .08s ease;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  
+  .tile:active{
+    transform:translateY(2px);
+    box-shadow:0 1px 0 var(--marigold-shade);
+  }
+  
+  .tile:focus{
+    outline:2px solid var(--marigold);
+    outline-offset:2px;
+  }
+  
+  .tile.is-active{
+    background:var(--board);
+    box-shadow:0 3px 0 var(--board-line);
+  }
+  
+  body.dark-mode .tile.is-active{
+    background:var(--board-dark);
+    box-shadow:0 3px 0 var(--board-line-dark);
+  }
+  
+  .tile .tile-icon{
+    font-size:1.15rem;
+    display:block;
+    margin-bottom:4px;
+  }
+  
+  .tile .tile-label{
+    font-size:.78rem;
+    font-weight:600;
+    line-height:1.2;
+    display:block;
+  }
+  
+  main{
+    padding:20px 16px 60px;
+    max-width:720px;
+    margin:0 auto;
+  }
+  
+  .panel{
+    background:var(--white);
+    border:1px solid var(--board-line);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  
+  .panel.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  
+  body.dark-mode .panel{
+    background:var(--white-dark);
+    border-color:var(--board-line-dark);
+    color:var(--ink-dark);
+  }
+  
+  .panel h2{
+    margin:0 0 10px;
+    font-size:1.15rem;
+    color:var(--ink);
+  }
+  
+  body.dark-mode .panel h2{
+    color:var(--ink-dark);
+  }
+  
+  .panel p{
+    margin:0 0 10px;
+    font-size:.95rem;
+    color:var(--slate);
+  }
+  
+  body.dark-mode .panel p{
+    color:var(--slate-dark);
+  }
+  
+  .hidden{display:none;}
+  
+  .emergency-banner{
+    background:var(--danger);
+    color:#fff;
+    padding:14px 16px;
+    border-radius:var(--radius);
+    margin-bottom:16px;
+  }
+  
+  .emergency-banner p{
+    color:#F6DED6;
+    margin:6px 0 0;
+    font-size:.85rem;
+  }
+  
+  .btn-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  
+  .btn{
+    display:inline-block;
+    background:var(--marigold);
+    color:var(--ink);
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    padding:11px 16px;
+    border-radius:8px;
+    border:none;
+    text-decoration:none;
+    cursor:pointer;
+    transition:background 0.2s ease, transform 0.08s ease;
+  }
+  
+  .btn:hover{
+    background:var(--marigold-shade);
+  }
+  
+  .btn:active{
+    transform:scale(0.98);
+  }
+  
+  .btn:focus{
+    outline:2px solid var(--ink);
+    outline-offset:2px;
+  }
+  
+  .btn.secondary{
+    background:var(--ink);
+    color:var(--board);
+  }
+  
+  body.dark-mode .btn.secondary{
+    background:var(--ink-dark);
+    color:var(--board-dark);
+  }
+  
+  .btn.secondary:hover{
+    background:var(--ink-mid);
+  }
+  
+  .fine-print{
+    font-size:.78rem;
+    color:var(--slate);
+    background:var(--board);
+    border:1px dashed var(--board-line);
+    padding:10px 12px;
+    border-radius:8px;
+    margin-top:14px;
+  }
+  
+  body.dark-mode .fine-print{
+    background:var(--board-dark);
+    border-color:var(--board-line-dark);
+    color:var(--slate-dark);
+  }
+  
+  /* Form Styles */
+  form{
+    margin-top:16px;
+  }
+  
+  .form-group{
+    margin-bottom:16px;
+  }
+  
+  label{
+    display:block;
+    font-weight:600;
+    margin-bottom:6px;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  textarea,
+  select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--board-line);
+    border-radius:6px;
+    font-family:'Source Serif 4',serif;
+    font-size:.95rem;
+    background:var(--white);
+    color:var(--ink);
+    transition:border-color 0.2s ease;
+  }
+  
+  body.dark-mode input[type="text"],
+  body.dark-mode input[type="email"],
+  body.dark-mode input[type="tel"],
+  body.dark-mode textarea,
+  body.dark-mode select{
+    background:var(--board-dark);
+    border-color:var(--board-line-dark);
+    color:var(--ink-dark);
+  }
+  
+  input:focus,
+  textarea:focus,
+  select:focus{
+    outline:none;
+    border-color:var(--marigold);
+    box-shadow:0 0 0 3px rgba(240,166,60,0.15);
+  }
+  
+  textarea{
+    resize:vertical;
+    min-height:120px;
+  }
+  
+  .form-error{
+    color:var(--danger);
+    font-size:.8rem;
+    margin-top:4px;
+    display:none;
+  }
+  
+  .form-group.error input,
+  .form-group.error textarea{
+    border-color:var(--danger);
+  }
+  
+  .form-group.error .form-error{
+    display:block;
+  }
+  
+  .form-success{
+    background:#D4EDDA;
+    color:#155724;
+    padding:12px 14px;
+    border-radius:6px;
+    margin-bottom:16px;
+    display:none;
+    border:1px solid #C3E6CB;
+  }
+  
+  .form-success.show{
+    display:block;
+  }
+  
+  .abc-card{
+    background:var(--ink);
+    color:var(--board);
+    border-radius:14px;
+    padding:24px 20px;
+    text-align:center;
+    transition:background 0.3s ease, color 0.3s ease;
+  }
+  
+  body.dark-mode .abc-card{
+    background:var(--board-dark);
+    color:var(--ink-dark);
+  }
+  
+  .abc-letter{
+    font-size:4rem;
+    font-weight:700;
+    color:var(--marigold);
+    line-height:1;
+  }
+  
+  .abc-emoji{
+    font-size:2.6rem;
+    margin:6px 0;
+  }
+  
+  .abc-word{
+    font-size:1.1rem;
+    font-weight:600;
+  }
+  
+  .abc-example{
+    font-size:.85rem;
+    color:#C6CBE0;
+    margin-top:6px;
+  }
+  
+  body.dark-mode .abc-example{
+    color:#8B92B0;
+  }
+  
+  .abc-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:16px;
+    gap:8px;
+  }
+  
+  .abc-nav button{
+    background:var(--marigold);
+    border:none;
+    color:var(--ink);
+    font-weight:600;
+    padding:9px 14px;
+    border-radius:8px;
+    font-family:'Space Grotesk',sans-serif;
+    flex:1;
+    cursor:pointer;
+    transition:background 0.2s ease;
+  }
+  
+  .abc-nav button:hover{
+    background:var(--marigold-shade);
+  }
+  
+  .abc-progress{
+    text-align:center;
+    font-size:.78rem;
+    color:var(--slate);
+    margin-top:10px;
+  }
+  
+  body.dark-mode .abc-progress{
+    color:var(--slate-dark);
+  }
+  
+  .audio-btn{
+    margin-top:10px;
+    background:none;
+    border:1px solid var(--marigold);
+    color:var(--marigold);
+    border-radius:20px;
+    padding:6px 14px;
+    font-size:.8rem;
+    font-family:'Space Grotesk',sans-serif;
+    cursor:pointer;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  
+  .audio-btn:hover{
+    background:var(--marigold);
+    color:var(--ink);
+  }
+  
+  .coming{
+    border:1px dashed var(--board-line);
+    border-radius:var(--radius);
+    padding:24px 18px;
+    text-align:center;
+    color:var(--slate);
+  }
+  
+  body.dark-mode .coming{
+    border-color:var(--board-line-dark);
+    color:var(--slate-dark);
+  }
+  
+  .coming span{
+    display:block;
+    font-size:1.6rem;
+    margin-bottom:8px;
+  }
+  
+  /* Scroll-to-top button */
+  .scroll-to-top{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--marigold);
+    color:var(--ink);
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    border:none;
+    font-size:1.5rem;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    z-index:999;
+    transition:opacity 0.3s ease, transform 0.2s ease;
+  }
+  
+  .scroll-to-top.show{
+    display:flex;
+  }
+  
+  .scroll-to-top:active{
+    transform:scale(0.95);
+  }
+  
+  .scroll-to-top:hover{
+    background:var(--marigold-shade);
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header class="nameplate">
+  <div class="header-center">
+    <div class="kicker">Comfort My Soul Clinic · MACOKI</div>
+    <h1>Integrated Digital Ecosystem</h1>
+    <div class="sub">Healthcare · Education · Community — Afaukwu, Ikwuano LGA</div>
+  </div>
+  <div class="header-controls">
+    <button class="dark-mode-toggle" id="darkModeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<nav class="board" id="navBoard" role="navigation" aria-label="Main navigation">
+  <p class="board-title">Directory</p>
+  <div class="board-grid" id="tileGrid">
+    <button class="tile is-active" data-target="dashboard" aria-label="Dashboard"><span class="tile-icon">🏠</span><span class="tile-label">Dashboard</span></button>
+    <button class="tile" data-target="healthcare" aria-label="Healthcare services"><span class="tile-icon">🏥</span><span class="tile-label">Healthcare</span></button>
+    <button class="tile" data-target="maternity" aria-label="Maternity services"><span class="tile-icon">🤰</span><span class="tile-label">Maternity</span></button>
+    <button class="tile" data-target="emergency" aria-label="Emergency help"><span class="tile-icon">🚨</span><span class="tile-label">Emergency Help</span></button>
+    <button class="tile" data-target="education" aria-label="Education programs"><span class="tile-icon">🎓</span><span class="tile-label">Education</span></button>
+    <button class="tile" data-target="nursery" aria-label="Nursery alphabet learning"><span class="tile-icon">🔤</span><span class="tile-label">Nursery A–Z</span></button>
+    <button class="tile" data-target="cbt" aria-label="Computer-based testing examination"><span class="tile-icon">📝</span><span class="tile-label">CBT Exam</span></button>
+    <button class="tile" data-target="library" aria-label="Digital library resources"><span class="tile-icon">📚</span><span class="tile-label">Digital Library</span></button>
+    <button class="tile" data-target="student" aria-label="Student portal"><span class="tile-icon">👨‍🎓</span><span class="tile-label">Student Portal</span></button>
+    <button class="tile" data-target="pharmacy" aria-label="Pharmacy and inventory"><span class="tile-icon">💊</span><span class="tile-label">Pharmacy</span></button>
+    <button class="tile" data-target="lab" aria-label="Laboratory services"><span class="tile-icon">🧪</span><span class="tile-label">Laboratory</span></button>
+    <button class="tile" data-target="results" aria-label="Results centre"><span class="tile-icon">📊</span><span class="tile-label">Results</span></button>
+    <button class="tile" data-target="women" aria-label="Women's health services"><span class="tile-icon">🌸</span><span class="tile-label">Women's Health</span></button>
+    <button class="tile" data-target="admin" aria-label="Administration dashboard"><span class="tile-icon">📈</span><span class="tile-label">Administration</span></button>
+    <button class="tile" data-target="profile" aria-label="User profile"><span class="tile-icon">👤</span><span class="tile-label">Profile</span></button>
+    <button class="tile" data-target="settings" aria-label="Settings"><span class="tile-icon">⚙️</span><span class="tile-label">Settings</span></button>
+  </div>
+</nav>
+
+<main id="main-content">
+
+  <section id="dashboard" class="view" role="main">
+    <div class="panel">
+      <h2>Welcome to MACOKI</h2>
+      <p>This integrated digital ecosystem serves the Comfort My Soul Clinic and Maternity Home, providing unified access to healthcare services, community education, and administration for Afaukwu Autonomous Community and surrounding areas.</p>
+      <p><strong>Using this portal:</strong> Select any option from the directory board above to access specific services. Whether you need healthcare, maternal care, educational resources, or administrative support, everything is organized in one accessible location.</p>
+      <p><strong>Educational focus:</strong> We serve students from Nursery through Secondary School (SS 3), aligned with Nigeria's NERDC 2025 curriculum standards.</p>
+    </div>
+  </section>
+
+  <section id="healthcare" class="view hidden" role="region" aria-labelledby="healthcare-title">
+    <div class="panel">
+      <h2 id="healthcare-title">Healthcare Services</h2>
+      <p>Book appointments, access your health records, and connect with our professional healthcare team.</p>
+      <form id="healthcareForm" novalidate>
+        <div class="form-success" id="healthcareSuccess">Thank you! Your request has been submitted. Our team will contact you shortly.</div>
+        <div class="form-group">
+          <label for="hc-name">Full Name</label>
+          <input type="text" id="hc-name" name="name" required aria-required="true">
+          <div class="form-error">Please enter your name</div>
+        </div>
+        <div class="form-group">
+          <label for="hc-email">Email Address</label>
+          <input type="email" id="hc-email" name="email" required aria-required="true">
+          <div class="form-error">Please enter a valid email address</div>
+        </div>
+        <div class="form-group">
+          <label for="hc-phone">Phone Number</label>
+          <input type="tel" id="hc-phone" name="phone" required aria-required="true">
+          <div class="form-error">Please enter a valid phone number</div>
+        </div>
+        <div class="form-group">
+          <label for="hc-service">Service Needed</label>
+          <select id="hc-service" name="service" required aria-required="true">
+            <option value="">— Select a service —</option>
+            <option value="general">General Consultation</option>
+            <option value="followup">Follow-up Appointment</option>
+            <option value="lab">Laboratory Test</option>
+            <option value="pharmacy">Pharmacy Service</option>
+            <option value="other">Other</option>
+          </select>
+          <div class="form-error">Please select a service</div>
+        </div>
+        <div class="form-group">
+          <label for="hc-message">Additional Information</label>
+          <textarea id="hc-message" name="message" placeholder="Please describe your health concern or reason for visit..."></textarea>
+        </div>
+        <button type="submit" class="btn">Request Appointment</button>
+      </form>
+      <div class="coming" style="margin-top:20px;"><span>🏥</span>Professional directory and appointment calendar coming soon.</div>
+    </div>
+  </section>
+
+  <section id="maternity" class="view hidden" role="region" aria-labelledby="maternity-title">
+    <div class="panel">
+      <h2 id="maternity-title">Maternity & Surgical Services</h2>
+      <p>Safe pregnancy care, delivery services, and post-natal support at the Comfort My Soul Maternity Home.</p>
+      <form id="maternityForm" novalidate>
+        <div class="form-success" id="maternitySuccess">Thank you! Your maternity service request has been received. We will contact you to confirm.</div>
+        <div class="form-group">
+          <label for="mat-name">Full Name</label>
+          <input type="text" id="mat-name" name="name" required aria-required="true">
+          <div class="form-error">Please enter your name</div>
+        </div>
+        <div class="form-group">
+          <label for="mat-email">Email Address</label>
+          <input type="email" id="mat-email" name="email" required aria-required="true">
+          <div class="form-error">Please enter a valid email address</div>
+        </div>
+        <div class="form-group">
+          <label for="mat-phone">Phone Number</label>
+          <input type="tel" id="mat-phone" name="phone" required aria-required="true">
+          <div class="form-error">Please enter a valid phone number</div>
+        </div>
+        <div class="form-group">
+          <label for="mat-service">Service Required</label>
+          <select id="mat-service" name="service" required aria-required="true">
+            <option value="">— Select a service —</option>
+            <option value="antenatal">Antenatal Care</option>
+            <option value="delivery">Delivery Service</option>
+            <option value="postnatal">Postnatal Care</option>
+            <option value="surgical">Surgical Service</option>
+            <option value="consultation">Consultation</option>
+          </select>
+          <div class="form-error">Please select a service</div>
+        </div>
+        <div class="form-group">
+          <label for="mat-message">Details</label>
+          <textarea id="mat-message" name="message" placeholder="Please provide details about your maternity needs..."></textarea>
+        </div>
+        <button type="submit" class="btn">Request Maternity Service</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="emergency" class="view hidden" role="region" aria-labelledby="emergency-title">
+    <div class="emergency-banner">
+      <h2 id="emergency-title" style="margin:0;color:#fff;">🚨 Emergency Help</h2>
+      <p>If this is a life-threatening medical emergency, call emergency services immediately or go to the nearest emergency facility.</p>
+    </div>
+    <div class="panel">
+      <h2>Emergency Contact & Location Sharing</h2>
+      <p>MACOKI Clinic & Maternity Home is located in Afaukwu Autonomous Community, Ikwuano LGA, Abia State, Nigeria.</p>
+      <div class="btn-row">
+        <a class="btn" href="tel:+2340000000000">📞 Call Clinic Now</a>
+        <button class="btn secondary" id="shareLocBtn">📍 Share My Location</button>
+      </div>
+      <p id="locResult" style="font-size:.85rem;color:var(--slate);margin-top:10px;" role="status" aria-live="polite"></p>
+      <div class="fine-print">
+        <strong>Important:</strong> This platform supports emergency coordination but does not replace emergency medical care. In a life-threatening situation, call your local emergency line (Nigeria: 112 emergency or local ambulance service) or go directly to the nearest emergency facility.
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="view hidden" role="region" aria-labelledby="education-title">
+    <div class="panel">
+      <h2 id="education-title">Education Programs</h2>
+      <p>Academic content aligned with Nigeria's NERDC 2025 curriculum standards, serving Nursery through Secondary School (SS 3).</p>
+      <p><strong>Educational levels:</strong></p>
+      <ul style="margin-top:10px; margin-left:20px;">
+        <li>Nursery (A–Z, early learning)</li>
+        <li>Primary 1–6</li>
+        <li>Junior Secondary School (JSS) 1–3</li>
+        <li>Senior Secondary School (SS) 1–3</li>
+      </ul>
+      <div class="coming" style="margin-top:20px;"><span>🎒</span>Full curriculum pages, subject materials, and assessments are building in dedicated sections.</div>
+    </div>
+  </section>
+
+  <section id="nursery" class="view hidden" role="region" aria-labelledby="nursery-title">
+    <div class="panel">
+      <h2 id="nursery-title">Nursery Alphabet Learning</h2>
+      <p>Interactive alphabet learning for early childhood. Tap the buttons below to navigate through letters A–Z.</p>
+      <div class="abc-card">
+        <div class="abc-letter" id="abcLetter" aria-live="polite">A</div>
+        <div class="abc-emoji" id="abcEmoji">🍎</div>
+        <div class="abc-word" id="abcWord">Apple</div>
+        <div class="abc-example" id="abcExample">"A is for Apple. I eat a red apple."</div>
+        <button class="audio-btn" id="audioBtn" aria-label="Hear letter pronunciation">🔊 Hear it</button>
+        <div class="abc-nav">
+          <button id="prevBtn" aria-label="Previous letter">← Previous</button>
+          <button id="nextBtn" aria-label="Next letter">Next →</button>
+        </div>
+      </div>
+      <p class="abc-progress" id="abcProgress" aria-live="polite">Letter 1 of 26</p>
+    </div>
+  </section>
+
+  <section id="cbt" class="view hidden" role="region" aria-labelledby="cbt-title">
+    <div class="panel">
+      <h2 id="cbt-title">Computer-Based Testing (CBT)</h2>
+      <p>Timed examinations for Junior and Senior Secondary students aligned with NERDC curriculum.</p>
+      <div class="coming"><span>📝</span>CBT engine with question navigation, bookmarking, auto-scoring, and review features coming soon.</div>
+    </div>
+  </section>
+
+  <section id="library" class="view hidden" role="region" aria-labelledby="library-title">
+    <div class="panel">
+      <h2 id="library-title">Digital Library</h2>
+      <p>Academic resources, textbooks, study materials, and reference documents.</p>
+      <div class="coming"><span>📚</span>Digital library resources are building next.</div>
+    </div>
+  </section>
+
+  <section id="student" class="view hidden" role="region" aria-labelledby="student-title">
+    <div class="panel">
+      <h2 id="student-title">Student Portal</h2>
+      <p>Unified access to grades, assignments, course materials, and academic progress tracking.</p>
+      <div class="coming"><span>👨‍🎓</span>Student accounts and progress tracking portal coming soon.</div>
+    </div>
+  </section>
+
+  <section id="pharmacy" class="view hidden" role="region" aria-labelledby="pharmacy-title">
+    <div class="panel">
+      <h2 id="pharmacy-title">Pharmacy & Inventory Management</h2>
+      <p>Track medication availability, dosage information, expiry dates, and inventory levels.</p>
+      <div class="coming"><span>💊</span>Pharmacy inventory system with batch tracking, supplier management, and low-stock alerts coming soon.</div>
+    </div>
+  </section>
+
+  <section id="lab" class="view hidden" role="region" aria-labelledby="lab-title">
+    <div class="panel">
+      <h2 id="lab-title">Laboratory Services</h2>
+      <p>Book laboratory tests and receive results.</p>
+      <form id="labForm" novalidate>
+        <div class="form-success" id="labSuccess">Thank you! Your lab test request has been submitted. You will receive a confirmation shortly.</div>
+        <div class="form-group">
+          <label for="lab-name">Full Name</label>
+          <input type="text" id="lab-name" name="name" required aria-required="true">
+          <div class="form-error">Please enter your name</div>
+        </div>
+        <div class="form-group">
+          <label for="lab-email">Email Address</label>
+          <input type="email" id="lab-email" name="email" required aria-required="true">
+          <div class="form-error">Please enter a valid email address</div>
+        </div>
+        <div class="form-group">
+          <label for="lab-phone">Phone Number</label>
+          <input type="tel" id="lab-phone" name="phone" required aria-required="true">
+          <div class="form-error">Please enter a valid phone number</div>
+        </div>
+        <div class="form-group">
+          <label for="lab-test">Test Type</label>
+          <textarea id="lab-test" name="test" placeholder="Please specify the type of laboratory test required..." required aria-required="true"></textarea>
+          <div class="form-error">Please specify a test type</div>
+        </div>
+        <button type="submit" class="btn">Request Lab Test</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="results" class="view hidden" role="region" aria-labelledby="results-title">
+    <div class="panel">
+      <h2 id="results-title">Results Centre</h2>
+      <p>Access laboratory and examination results securely.</p>
+      <div class="coming"><span>📊</span>Results retrieval system coming soon.</div>
+    </div>
+  </section>
+
+  <section id="women" class="view hidden" role="region" aria-labelledby="women-title">
+    <div class="panel">
+      <h2 id="women-title">Women's & Maternal Health</h2>
+      <p>Resources for menstrual health, maternal wellness, and reproductive care.</p>
+      <div class="coming"><span>🌸</span>Cycle tracker, fertility window calculator, and maternal health resources coming soon.</div>
+    </div>
+  </section>
+
+  <section id="admin" class="view hidden" role="region" aria-labelledby="admin-title">
+    <div class="panel">
+      <h2 id="admin-title">Administration Dashboard</h2>
+      <p>Clinic operations, analytics, and staff management.</p>
+      <div class="coming"><span>📈</span>Administration and analytics dashboard coming soon.</div>
+    </div>
+  </section>
+
+  <section id="profile" class="view hidden" role="region" aria-labelledby="profile-title">
+    <div class="panel">
+      <h2 id="profile-title">My Profile</h2>
+      <p>Manage your account, personal information, and preferences.</p>
+      <div class="coming"><span>👤</span>Profile management and account settings coming soon.</div>
+    </div>
+  </section>
+
+  <section id="settings" class="view hidden" role="region" aria-labelledby="settings-title">
+    <div class="panel">
+      <h2 id="settings-title">Settings</h2>
+      <p>Customize your experience, manage notifications, and privacy settings.</p>
+      <div class="coming"><span>⚙️</span>Settings panel coming soon.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Scroll-to-top button -->
+<button class="scroll-to-top" id="scrollToTop" aria-label="Scroll to top" title="Back to top"></button>
+
+<script src="macoki-ecosystem.js"></script>
+
+</body>
+</html>
